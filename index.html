@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROBET AFRIQUE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#07111f;color:white;
+padding-bottom:75px
+}
+header{
+position:sticky;top:0;z-index:10;
+background:#101d30;padding:15px;
+display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid #26364c
+}
+.logo{font-size:22px;font-weight:900;color:#40e477}
+.logo span{color:#f5d547}
+.balance{font-size:12px;color:#ddd}
+button{
+border:0;padding:11px 15px;
+border-radius:7px;font-weight:bold;
+cursor:pointer
+}
+.green{background:#32dc76;color:#07111f}
+.yellow{background:#f4d443;color:#111}
+nav{
+background:#101d30;padding:12px;
+display:flex;gap:9px;overflow-x:auto
+}
+nav button{background:#22334a;color:white;white-space:nowrap}
+nav button.active{background:#32dc76;color:#07111f}
+main{padding:15px;max-width:1100px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.hero{
+padding:25px;border-radius:14px;
+background:linear-gradient(120deg,#075b40,#102c40);
+margin-bottom:20px
+}
+.hero h1{font-size:27px;margin-bottom:10px}
+.hero p{color:#d3e9df;line-height:1.5}
+.section-title{margin:22px 0 13px;font-size:19px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px
+}
+.card{
+background:#122238;border:1px solid #293b50;
+border-radius:12px;padding:15px
+}
+.card h3{margin-bottom:12px}
+.muted{color:#9eafc4;font-size:13px}
+.teams{display:flex;justify-content:space-between;
+align-items:center;margin:15px 0}
+.choices{display:flex;gap:8px}
+.choice{
+flex:1;background:#243b52;color:white;
+padding:12px 5px;border-radius:7px
+}
+.choice.selected{background:#32dc76;color:#07111f}
+input,select,textarea{
+width:100%;padding:12px;margin:9px 0;
+background:#20334a;color:white;
+border:1px solid #43556c;border-radius:7px
+}
+.full{width:100%;margin-top:10px}
+.bottom{
+position:fixed;bottom:0;left:0;right:0;
+background:#101d30;display:flex;
+justify-content:space-around;padding:12px 4px;
+z-index:20;border-top:1px solid #26364c
+}
+.bottom button{
+background:transparent;color:#bdc9d7;
+padding:8px 5px;font-size:11px
+}
+.bottom button.active{color:#32dc76}
+.toast{
+position:fixed;top:75px;right:15px;
+background:#32dc76;color:#07111f;
+padding:13px;border-radius:8px;
+display:none;z-index:30
+}
+.stat{font-size:25px;color:#32dc76;font-weight:bold}
+footer{text-align:center;color:#71849b;padding:25px}
+@media(min-width:800px){
+body{padding-bottom:0}
+nav{justify-content:center}
+main{padding:25px}
+.bottom{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">PROBET <span>AFRIQUE</span></div>
+<div class="balance">
+Mes points<br>
+<strong id="balance">10 000</strong> PTS
+</div>
+</header>
+
+<nav id="nav">
+<button class="active" onclick="showPage('home',this)">Accueil</button>
+<button onclick="showPage('sports',this)">Sports</button>
+<button onclick="showPage('live',this)">En direct</button>
+<button onclick="showPage('profile',this)">Mon profil</button>
+<button onclick="showPage('ranking',this)">Classement</button>
+<button onclick="showPage('support',this)">Support</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="hero">
+<h1>Bienvenue sur PROBET AFRIQUE</h1>
+<p>Le sport africain et international réunis sur une seule plateforme.</p>
+<br>
+<button class="yellow" onclick="showPage('sports')">
+Découvrir les matchs
+</button>
+</div>
+
+<h2 class="section-title">Mes statistiques</h2>
+<div class="grid">
+<div class="card">
+<div class="muted">Mes points</div>
+<div class="stat" id="homeBalance">10 000</div>
+</div>
+<div class="card">
+<div class="muted">Pronostics réalisés</div>
+<div class="stat" id="totalBets">0</div>
+</div>
+</div>
+
+<h2 class="section-title">Matchs populaires</h2>
+<div id="homeMatches" class="grid"></div>
+</section>
+
+<section id="sports" class="page">
+<h2>Pronostics sportifs</h2>
+<p class="muted">Choisis le résultat que tu penses voir arriver.</p>
+<div style="margin-top:15px">
+<select id="sportFilter" onchange="renderMatches()">
+<option value="Tous">Tous les sports</option>
+<option>Football</option>
+<option>Basketball</option>
+<option>Tennis</option>
+<option>MMA</option>
+</select>
+</div>
+<div id="matches" class="grid"></div>
+</section>
+
+<section id="live" class="page">
+<h2>Matchs en direct</h2>
+<p class="muted">Scores de démonstration actualisés automatiquement.</p>
+<div id="liveMatches" class="grid"></div>
+</section>
+
+<section id="profile" class="page">
+<h2>Mon profil</h2>
+<div class="card" style="margin-top:15px">
+<h3>Utilisateur PROBET</h3>
+<p class="muted">Compte de démonstration</p>
+<br>
+<p>Points disponibles : <strong id="profileBalance">10 000</strong></p>
+<p>Pronostics : <strong id="profileBets">0</strong></p>
+</div>
+<h2 class="section-title">Historique</h2>
+<div id="history"></div>
+<button class="green full" onclick="resetDemo()">Réinitialiser la démo</button>
+</section>
+
+<section id="ranking" class="page">
+<h2>Classement des joueurs</h2>
+<div id="rankingList" class="grid"></div>
+</section>
+
+<section id="support" class="page">
+<h2>Centre d'assistance</h2>
+<div class="card" style="margin-top:15px">
+<h3>Comment fonctionne PROBET ?</h3>
+<p class="muted">Cette version est une démonstration gratuite avec des points virtuels.</p>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>Besoin d'aide ?</h3>
+<input id="username" placeholder="Ton nom">
+<textarea id="message" placeholder="Écris ton message"></textarea>
+<button class="green full" onclick="sendMessage()">Envoyer</button>
+</div>
+</section>
+
+</main>
+
+<div class="bottom">
+<button class="active" onclick="showPage('home',this)">🏠<br>Accueil</button>
+<button onclick="showPage('sports',this)">⚽<br>Sports</button>
+<button onclick="showPage('live',this)">🔴<br>Live</button>
+<button onclick="showPage('ranking',this)">🏆<br>Classement</button>
+<button onclick="showPage('profile',this)">👤<br>Profil</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer>
+PROBET AFRIQUE © 2026<br>
+Plateforme sportive de démonstration.
+</footer>
+
+<script>
+const initialMatches=[
+{id:1,sport:"Football",league:"Ligue des Champions",
+home:"Real Madrid",away:"Manchester City",score:"2 - 1"},
+{id:2,sport:"Football",league:"Premier League",
+home:"Arsenal",away:"Liverpool",score:"1 - 1"},
+{id:3,sport:"Football",league:"CAN",
+home:"Mali",away:"Sénégal",score:"0 - 0"},
+{id:4,sport:"Basketball",league:"NBA",
+home:"Lakers",away:"Warriors",score:"88 - 82"},
+{id:5,sport:"Tennis",league:"Tournoi international",
+home:"Joueur A",away:"Joueur B",score:"1 - 0"},
+{id:6,sport:"MMA",league:"Combat international",
+home:"Combattant A",away:"Combattant B",score:"En attente"}
+];
+
+let matches=initialMatches.map(x=>({...x}));
+let data=JSON.parse(localStorage.getItem("probet_demo")||"null")||{
+balance:10000,history:[]
+};
+
+let selected={};
+
+function save(){
+localStorage.setItem("probet_demo",JSON.stringify(data));
+update();
+}
+
+function update(){
+document.getElementById("balance").textContent=data.balance.toLocaleString("fr-FR");
+document.getElementById("homeBalance").textContent=data.balance.toLocaleString("fr-FR");
+document.getElementById("profileBalance").textContent=data.balance.toLocaleString("fr-FR");
+document.getElementById("totalBets").textContent=data.history.length;
+document.getElementById("profileBets").textContent=data.history.length;
+renderHistory();
+}
+
+function toast(msg){
+let t=document.getElementById("toast");
+t.textContent=msg;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",2500);
+}
+
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button,.bottom button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+renderRanking();
+}
+
+function matchCard(m){
+return `
+<div class="card">
+<div class="muted">${m.league} · ${m.sport}</div>
+<div class="teams">
+<strong>${m.home}</strong>
+<span>VS</span>
+<strong>${m.away}</strong>
+</div>
+<div class="choices">
+<button class="choice ${selected[m.id]==='1'?'selected':''}" onclick="pick(${m.id},'1')">1</button>
+<button class="choice ${selected[m.id]==='X'?'selected':''}" onclick="pick(${m.id},'X')">Nul</button>
+<button class="choice ${selected[m.id]==='2'?'selected':''}" onclick="pick(${m.id},'2')">2</button>
+</div>
+</div>`;
+}
+
+function renderMatches(){
+let filter=document.getElementById("sportFilter").value;
+let list=matches.filter(m=>filter==="Tous"||m.sport===filter);
+document.getElementById("matches").innerHTML=list.map(matchCard).join("");
+}
+
+function pick(id,result){
+selected[id]=result;
+renderMatches();
+toast("Pronostic sélectionné : "+result);
+setTimeout(()=>confirmPrediction(id,result),100);
+}
+
+function confirmPrediction(id,result){
+if(selected[id]!==result)return;
+let m=matches.find(x=>x.id===id);
+if(!m)return;
+if(!confirm("Valider gratuitement ton pronostic pour "+m.home+" - "+m.away+" ?"))return;
+let choices=["1","X","2"];
+let correct=choices[Math.floor(Math.random()*3)];
+let win=correct===result;
+data.history.unshift({
+match:m.home+" - "+m.away,
+choice:result,
+win:win,
+date:new Date().toLocaleString("fr-FR")
+});
+if(win)data.balance+=500;
+save();
+toast(win?"Bravo ! +500 points":"Pronostic enregistré !");
+delete selected[id];
+renderMatches();
+}
+
+function renderHistory(){
+let h=document.getElementById("history");
+if(!data.history.length){
+h.innerHTML='<div class="card muted">Aucun historique pour le moment.</div>';
+return;
+}
+h.innerHTML=data.history.map(x=>`
+<div class="card" style="margin-bottom:10px">
+<strong>${x.match}</strong>
+<p class="muted">Choix : ${x.choice} · ${x.date}</p>
+<p style="color:${x.win?'#32dc76':'#f4d443'}">
+${x.win?'Réussi +500 points':'Non réussi'}
+</p>
+</div>`).join("");
+}
+
+function renderLive(){
+document.getElementById("liveMatches").innerHTML=matches.slice(0,4).map(m=>`
+<div class="card">
+<span style="color:#32dc76">● EN DIRECT (SIMULÉ)</span>
+<h3 style="margin-top:12px">${m.home} - ${m.away}</h3>
+<div class="stat">${m.score}</div>
+<p class="muted">Simulation de démonstration</p>
+</div>`).join("");
+}
+
+function renderRanking(){
+let players=[
+{n:"Champion Afrique",p:15800},
+{n:"Football Fan",p:13200},
+{n:"PROBET Player",p:data.balance},
+{n:"Supporter 2026",p:11500}
+].sort((a,b)=>b.p-a.p);
+document.getElementById("rankingList").innerHTML=players.map((p,i)=>`
+<div class="card">
+<h3>#${i+1} ${p.n}</h3>
+<div class="stat">${p.p.toLocaleString("fr-FR")} PTS</div>
+</div>`).join("");
+}
+
+function sendMessage(){
+let name=document.getElementById("username").value.trim();
+let msg=document.getElementById("message").value.trim();
+if(!name||!msg){toast("Remplis tous les champs");return;}
+toast("Message enregistré en démonstration !");
+document.getElementById("message").value="";
+}
+
+function resetDemo(){
+if(!confirm("Réinitialiser le compte de démonstration ?"))return;
+data={balance:10000,history:[]};
+save();
+toast("Compte réinitialisé");
+}
+
+function simulate(){
+matches.forEach(m=>{
+if(m.sport==="Football"&&Math.random()>.7){
+let a=Math.floor(Math.random()*3);
+let b=Math.floor(Math.random()*3);
+m.score=a+" - "+b;
+}
+});
+renderLive();
+}
+
+document.getElementById("homeMatches").innerHTML=matches.slice(0,3).map(matchCard).join("");
+renderMatches();
+renderLive();
+update();
+setInterval(simulate,8000);
+</script>
+</body>
+</html>
